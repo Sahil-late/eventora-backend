@@ -24,7 +24,7 @@ export const isAuthenticated = (
 ) => {
   try {
     const token = req.cookies?.accessToken;
-    console.log(token);
+    console.log(token,'is');
     
     if (!token) {
       return res.status(401).json({
@@ -56,6 +56,7 @@ export const isAdmin = async(
   next: NextFunction
 ) => {
   try {
+    await connectDB()
     const id = req.userId;
 
     if (!id) {

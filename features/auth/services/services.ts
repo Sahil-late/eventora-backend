@@ -56,6 +56,9 @@ export const registerAuthServ = async (data: RegisterAuthData) => {
 
         const accessToken = generateAccessToken(user._id.toString());
         const refreshToken = generateRefreshToken(user._id.toString());
+
+        console.log(accessToken, refreshToken, 'from register');
+
         return {
             status: 201,
             msg: "Registration successful",
@@ -92,10 +95,10 @@ export const registerServ = async (data: RegisterData) => {
 
         }
 
-        if(!data.password) return {status:400,msg:'password is required'}
-        const hashPass = await hash(data.password,10)
+        if (!data.password) return { status: 400, msg: 'password is required' }
+        const hashPass = await hash(data.password, 10)
         // Create new user
-       await Register.create({
+        await Register.create({
             name: data.fullName,
             email: data.email,
             password: hashPass,
@@ -117,3 +120,40 @@ export const registerServ = async (data: RegisterData) => {
     }
 };
 
+
+export const loginServ = async (data: RegisterAuthData) => {
+    try {
+        await connectDB();
+
+        // Check user
+        const user = await Register.findOne({
+            email: data.email,
+        });
+
+        if (!user) {
+            return {
+                status: 400,
+                msg: "Please Register Before Login",
+
+            };
+        }
+
+        const accessToken = generateAccessToken(user._id.toString());
+        const refreshToken = generateRefreshToken(user._id.toString());
+
+        return {
+            status: 201,
+            msg: "login successful",
+            accessToken,
+            refreshToken
+        };
+
+    } catch (error) {
+        console.error("Registration error:", error);
+
+        return {
+            status: 500,
+            msg: "Registration failed",
+        };
+    }
+};
